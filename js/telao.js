@@ -69,7 +69,9 @@ function receber(c, d) {
     const id = String(d.sid || "").replace(/[^a-z0-9]/gi, "").slice(0, 40); if (!id) return;
     const sid = "s_" + id, ja = online().has(sid); // o prefixo evita nomes internos do JavaScript, como "constructor"
     /* cada conexão é um aluno só, e a sala tem limite */
-    const antes = cx.get(c.connectionId); if ((antes && antes.sid !== sid) || (!(sid in E.nomes) && Object.keys(E.nomes).length >= 60)) return;
+    const antes = cx.get(c.connectionId); if ((antes && antes.sid !== sid) || (!ja && online().size >= 60)) return;
+    /* nomes de quem já saiu sem jogar não se acumulam */
+    if (Object.keys(E.nomes).length >= 60) { const on = online(); Object.keys(E.nomes).forEach(s => { if (!on.has(s) && !E.ordem.includes(s) && !temLista(s)) delete E.nomes[s]; }); }
     E.nomes[sid] = String(d.nome || "").trim().slice(0, 30) || "Aluno"; salvar(); cx.set(c.connectionId, { c, sid, ult: "", foto: 0 });
     if (!ja) avisar(`${E.nomes[sid]} entrou`);
     pintarSala(); return enviar();
