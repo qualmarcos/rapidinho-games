@@ -10,7 +10,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 const L = { get(k) { try { return localStorage.getItem("pr-games-" + k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem("pr-games-" + k, v); } catch (e) {} } };
 const limpar = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, "");
 const daURL = limpar(new URLSearchParams(location.search).get("s") || "");
-let codigo = daURL, nome = L.get("nome") || "", sid = "", dentro = false, peer = null, con = null, espera = null, V = { k: "espera" }, chave = "", rasc = null, ver = false, minha = null, doAmigo = null;
+let codigo = daURL, nome = L.get("nome") || "", sid = "", dentro = false, peer = null, con = null, espera = null, V = { k: "espera" }, chave = "", ver = false, minha = null, doAmigo = null;
 /* um identificador diferente para cada sala: o de uma sala não serve em outra */
 function entrarNaSala() {
   sid = L.get("sid-" + codigo);
@@ -66,30 +66,48 @@ function reduzir(arq) {
 const segredo = v => !v.para ? "" : `<button class="segredo" id="ver">${ver ? `${esc(v.para)}<small>${v.quer.length ? "Quer ganhar: " + v.quer.map(esc).join(" · ") : v.foto ? "Quer ganhar:" : "Ainda não escreveu a lista."}</small>${v.foto && doAmigo && doAmigo.v === v.foto ? `<img src="${doAmigo.d}" alt="Foto do presente">` : ""}<small>Toque para esconder</small>` : `🤫 Quem você tirou?<small>Toque para ver. Só você pode saber!</small>`}</button>`;
 function desenhar() {
   if (!dentro) return entrada();
-  const v = V, mesma = v.k === chave, campos = () => [...app.querySelectorAll("[data-l]")];
-  if (mesma && campos().length) rasc = campos().map(e => e.value); else if (!mesma) { rasc = v.r && v.r.length ? [...v.r] : null; ver = false; scrollTo(0, 0); }
-  const foco = mesma ? campos().indexOf(document.activeElement) : -1, cur = foco >= 0 ? document.activeElement.selectionStart : 0; chave = v.k;
+  const v = V, mesma = v.k === chave && !!$("quem"); chave = v.k;
+  if (!mesma) { ver = false; scrollTo(0, 0); }
+  if (v.k === "lista") { if (!mesma) montarLista(v); return pintarLista(v); }
   const meio = (e, t, p) => `<div class="meio"><div>${e}</div><h1>${t}</h1>${p ? `<p>${p}</p>` : ""}</div>`;
   let h = "";
-  if (v.k === "lista") h = (v.para ? segredo(v) : `<p class="msg" style="margin:0 0 24px">O sorteio já começou. Fale com o professor.</p>`) + `<h1>O que você quer ganhar?</h1>${[0, 1, 2].map(i => `<input data-l maxlength="60" autocomplete="off" aria-label="Presente ${i + 1}" placeholder="${["Eu quero um livro", "Eu quero uma viagem", "Eu quero…"][i]}" value="${esc((rasc || v.r)[i] || "")}">`).join("")}<label class="galeria">📷 ${v.minha || minha ? "Trocar a foto" : "Foto do presente"}<input type="file" id="arq" accept="image/*"></label>${minha ? `<img class="previa" src="${minha}" alt="A sua foto">` : v.minha ? `<p class="msg">📷 Foto enviada.</p>` : ""}${v.minha || minha ? `<button class="tirar" id="tirar">Tirar a foto da lista</button>` : ""}<p id="erro" role="alert"></p><button class="ir" id="ok">Enviar a minha lista</button>${v.r.length || v.minha ? `<p class="msg">🎁 Lista enviada. Você ainda pode mudar.</p>` : ""}`;
-  else if (v.k === "vez") h = meio("🎁", "É a sua vez!", "Fale: “Eu tirei uma pessoa que…”") + segredo(v);
+  if (v.k === "vez") h = meio("🎁", "É a sua vez!", "Fale: “Eu tirei uma pessoa que…”") + segredo(v);
   else if (v.k === "voce") h = meio("🎉", `${esc(v.de)} tirou você!`, v.ult ? "Boas festas!" : "Agora é a sua vez.");
   else if (v.k === "olhe") h = meio("👀", `É a vez de ${esc(v.de)}`, "Quem é o amigo oculto?") + segredo(v);
   else if (v.k === "fim") h = meio("🎆", "Feliz Natal e feliz 2027!", "") + segredo(v);
   else h = meio("🎅", `Olá, ${esc(nome)}!`, "O sorteio já vai começar.");
-  app.innerHTML = h + `<p class="quem">${esc(nome)} <button id="mudar">mudar nome</button></p>`;
+  app.innerHTML = h + rodape(); ligarComuns();
+}
+const rodape = () => `<p class="quem" id="quem">${esc(nome)} <button id="mudar">mudar nome</button></p>`;
+function ligarComuns() {
   $("mudar").onclick = () => { dentro = false; clearTimeout(espera); const c = con; con = null; if (c) c.close(); V = { k: "espera" }; minha = doAmigo = null; rede(""); entrada(); };
-  if ($("ver")) $("ver").onclick = () => { ver = !ver; desenhar(); };
-  if ($("ok")) $("ok").onclick = () => { const l = campos().map(e => e.value.trim()).filter(Boolean); if (!l.length && !v.minha && !minha) return campos()[0].focus(); mandar(minha && !v.minha ? { t: "lista", l, foto: minha } : { t: "lista", l }); };
-  const textos = () => campos().map(e => e.value.trim()).filter(Boolean);
-  if ($("arq")) $("arq").onchange = async e => {
-    const a = e.target.files[0]; if (!a) return;
+  ligarSegredo();
+}
+function ligarSegredo() { if ($("ver")) $("ver").onclick = () => { ver = !ver; desenhar(); }; }
+
+/* Os campos e o seletor de foto são criados uma vez só: as novidades da sala nunca
+   apagam o que o aluno está digitando nem a foto que está escolhendo. */
+const campos = () => [...app.querySelectorAll("[data-l]")], textos = () => campos().map(e => e.value.trim()).filter(Boolean);
+function montarLista(v) {
+  app.innerHTML = `<div id="p-seg"></div><h1>O que você quer ganhar?</h1>${[0, 1, 2].map(i => `<input data-l maxlength="60" autocomplete="off" aria-label="Presente ${i + 1}" placeholder="${["Eu quero um livro", "Eu quero uma viagem", "Eu quero…"][i]}" value="${esc(v.r[i] || "")}">`).join("")}
+    <label class="galeria"><span id="p-rot"></span><input type="file" id="arq" accept="image/*"></label><div id="p-foto"></div><p id="erro" role="alert"></p><button class="ir" id="ok">Enviar a minha lista</button><div id="p-msg"></div>` + rodape();
+  ligarComuns();
+  $("ok").onclick = () => { const l = textos(); if (!l.length && !V.minha && !minha) return campos()[0].focus(); mandar(minha && !V.minha ? { t: "lista", l, foto: minha } : { t: "lista", l }); };
+  campos().forEach((e, i, l) => e.onkeydown = k => { if (k.key === "Enter" && !k.isComposing) l[i + 1] ? l[i + 1].focus() : $("ok").click(); });
+  $("arq").onchange = async e => {
+    const a = e.target.files[0]; if (!a) return; $("erro").textContent = "";
     try { minha = await reduzir(a); } catch (x) { if ($("erro")) $("erro").textContent = "Não consegui abrir esta foto. Escolha outra."; return; }
+    e.target.value = "";
     if (V.k === "lista") { mandar({ t: "lista", l: textos(), foto: minha }); desenhar(); }
   };
+}
+function pintarLista(v) {
+  const por = (id, h) => { const e = $(id); if (e.dataset.h !== h) { e.innerHTML = h; e.dataset.h = h; } }, tem = v.minha || minha;
+  por("p-seg", v.para ? segredo(v) : `<p class="msg" style="margin:0 0 24px">O sorteio já começou. Fale com o professor.</p>`); ligarSegredo();
+  por("p-rot", tem ? "📷 Trocar a foto" : "📷 Foto do presente");
+  por("p-foto", (minha ? `<img class="previa" src="${minha}" alt="A sua foto">` : v.minha ? `<p class="msg">📷 Foto enviada.</p>` : "") + (tem ? `<button class="tirar" id="tirar">Tirar a foto da lista</button>` : ""));
+  por("p-msg", v.r.length || v.minha ? `<p class="msg">🎁 Lista enviada. Você ainda pode mudar.</p>` : "");
   if ($("tirar")) $("tirar").onclick = () => { minha = null; mandar({ t: "lista", l: textos(), foto: null }); desenhar(); };
-  campos().forEach((e, i, l) => e.onkeydown = k => { if (k.key === "Enter") l[i + 1] ? l[i + 1].focus() : $("ok").click(); });
-  if (foco >= 0 && campos()[foco]) { campos()[foco].focus(); campos()[foco].setSelectionRange(cur, cur); }
 }
 desenhar();
 /* só volta sozinho para a última sala em que o aluno tocou em Entrar */
