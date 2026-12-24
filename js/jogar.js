@@ -54,6 +54,7 @@ function mandar(m) { if (con && con.open) { con.send(m); return true; } rede("�
 
 /* rasc = o que está escrito nesta rodada; vai para o telão enquanto o aluno digita */
 function mandarRascunho(stop) { clearTimeout(tRasc); if (rasc) mandar(stop ? { t: "resp", n: rasc.n, l: rasc.l, stop: true } : { t: "resp", n: rasc.n, l: rasc.l }); }
+const num = x => Number(x) || 0;
 const meio = (e, t, p) => `<div class="meio"><div>${e}</div><h1>${t}</h1>${p ? `<p>${p}</p>` : ""}</div>`;
 function desenhar() {
   if (!dentro) return entrada();
@@ -62,9 +63,9 @@ function desenhar() {
   let h = "";
   if (v.k === "dedos") h = `<h1>Quantos dedos?</h1><div class="grade">${[...Array(11).keys()].map(i => `<button data-d="${i}" aria-pressed="${v.d === i}" aria-label="${i}">${maos(i)}<b>${i}</b></button>`).join("")}</div>`;
   else if (v.k === "olhe") h = meio("👀", "Olhe para a tela!", "Qual é a letra?");
-  else if (v.k === "corrige") h = `<h1>Letra ${esc(v.letra)}</h1><ul class="minhas">${v.l.map(x => `<li><span><small>${esc(x.c)}</small>${esc(x.r || "—")}</span><b class="${x.p ? "" : "zero"}">${x.p ? "+" : ""}${x.p}</b></li>`).join("")}</ul>`;
-  else if (v.k === "placar") h = meio("⭐", `${v.p} pontos`, v.lugar ? `Você está em ${v.lugar}º lugar.` : "");
-  else if (v.k === "fim") h = v.lugar === 1 && v.p ? meio("🏆", "Você ganhou!", `${v.p} pontos. Boas festas!`) : meio("🎆", `${v.p} pontos`, "Boas festas!");
+  else if (v.k === "corrige") h = `<h1>Letra ${esc(v.letra)}</h1><ul class="minhas">${v.l.map(x => `<li><span><small>${esc(x.c)}</small>${esc(x.r || "—")}</span><b class="${num(x.p) ? "" : "zero"}">${num(x.p) ? "+" : ""}${num(x.p)}</b></li>`).join("")}</ul>`;
+  else if (v.k === "placar") h = meio("⭐", `${num(v.p)} pontos`, num(v.lugar) ? `Você está em ${num(v.lugar)}º lugar.` : "");
+  else if (v.k === "fim") h = v.lugar === 1 && v.p ? meio("🏆", "Você ganhou!", `${num(v.p)} pontos. Boas festas!`) : meio("🎆", `${num(v.p)} pontos`, "Boas festas!");
   else h = meio("🎅", `Olá, ${esc(nome)}!`, "O jogo já vai começar.");
   app.innerHTML = h + rodape(); ligarComuns();
   app.querySelectorAll("[data-d]").forEach(b => b.onclick = () => mandar({ t: "dedos", d: +b.dataset.d }));

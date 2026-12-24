@@ -67,6 +67,8 @@ function receber(c, d) {
   if (d.t === "entrar") {
     const id = String(d.sid || "").replace(/[^a-z0-9]/gi, "").slice(0, 40); if (!id) return;
     const sid = "s_" + id, ja = online().has(sid); // o prefixo evita nomes internos do JavaScript, como "constructor"
+    /* cada conexão é um aluno só, e a sala tem limite */
+    const antes = cx.get(c.connectionId); if ((antes && antes.sid !== sid) || (!(sid in E.nomes) && Object.keys(E.nomes).length >= 60)) return;
     E.nomes[sid] = String(d.nome || "").trim().slice(0, 30) || "Aluno"; salvar(); cx.set(c.connectionId, { c, sid, ult: "" });
     if (!ja) avisar(`${E.nomes[sid]} entrou`);
     pintarSala(); return enviar();
