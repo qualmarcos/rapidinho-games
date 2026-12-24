@@ -102,15 +102,21 @@ window.CREDITOS = [
   "fonte": "https://commons.wikimedia.org/wiki/File:Roasted_coffee_beans.jpg"
  },
  {
-  "foto": "pinheiro",
-  "autor": "Eder Fortunato",
-  "licenca": "CC BY-SA 3.0",
-  "fonte": "https://commons.wikimedia.org/wiki/File:Arauc%C3%A1ria_da_serra_ga%C3%BAcha.jpg"
- },
- {
   "foto": "maracana",
   "autor": "Arne Müseler",
   "licenca": "CC BY-SA 3.0 de",
   "fonte": "https://commons.wikimedia.org/wiki/File:Maracana_2022.jpg"
+ },
+ {
+  "foto": "gramado",
+  "autor": "Larissa Fraga",
+  "licenca": "CC BY 3.0",
+  "fonte": "https://commons.wikimedia.org/wiki/File:Natal_Luz_-_Gramado_-_Show_de_acendimento_-_panoramio_(10).jpg"
+ },
+ {
+  "foto": "presentes",
+  "autor": "Tomasz Sienicki",
+  "licenca": "CC BY 4.0",
+  "fonte": "https://commons.wikimedia.org/wiki/File:Prezenty_EXP_096_(ubt).JPG"
  }
 ];

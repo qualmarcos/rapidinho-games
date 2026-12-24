@@ -57,11 +57,16 @@ window.CONTEUDO = {
       { p: "Onde fica Fernando de Noronha?", f: "pernambuco", o: ["Pernambuco", "Espírito Santo", "Amazonas"], e: "É um arquipélago no Oceano Atlântico." }] }
   },
   cores: [["Branco", "#FFFFFF", "paz"], ["Amarelo", "#F2C230", "dinheiro"], ["Vermelho", "#C0392B", "paixão"], ["Rosa", "#EE8FB4", "amor"], ["Verde", "#1B9A55", "saúde"], ["Azul", "#1F4E9C", "tranquilidade"]],
+  /* amigo secreto: os adjetivos concordam com "uma pessoa", por isso são femininos */
+  amigo: {
+    jeito: ["alegre", "divertida", "inteligente", "gentil", "tranquila", "criativa", "simpática", "curiosa"],
+    gosta: ["música", "café", "viajar", "esportes", "cozinhar", "filmes", "animais", "dançar", "ler", "praia"],
+    presente: ["📚 um livro", "🍞 um panetone", "✈️ uma viagem", "🎧 um fone", "🌻 uma flor", "🍫 um chocolate", "👕 uma camiseta", "☕ uma xícara"] },
   desejos: ["viajar", "aprender", "estudar", "conhecer", "trabalhar", "comer", "dançar", "descansar"]
 };
 /* A sequência das telas. */
 window.TELAS = [
   { t: "capa" }, { t: "palavras", parte: 1 }, { t: "video", parte: 1 }, { t: "qr", parte: 1 },
-  { t: "jogo", j: "historia", parte: 1 }, { t: "jogo", j: "quem", parte: 1 }, { t: "jogo", j: "ordem", parte: 1 }, { t: "jogo", j: "cebolinha", parte: 1 }, { t: "placar", parte: 1 },
+  { t: "jogo", j: "historia", parte: 1 }, { t: "jogo", j: "quem", parte: 1 }, { t: "jogo", j: "ordem", parte: 1 }, { t: "jogo", j: "cebolinha", parte: 1 }, { t: "amigo", parte: 1 }, { t: "placar", parte: 1 },
   { t: "cores", parte: 2 }, { t: "jogo", j: "simpatias", parte: 2 }, { t: "mural", parte: 2 }, { t: "placar", parte: 2 },
   { t: "jogo", j: "curiosidades", parte: 3 }, { t: "jogo", j: "estados", parte: 3 }, { t: "placar", parte: 3, final: true }, { t: "creditos" }];

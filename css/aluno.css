@@ -21,3 +21,8 @@ button:focus-visible{outline:4px solid var(--dark);outline-offset:2px}
 .cores{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cores button{min-height:92px;border-radius:18px;border:3px solid var(--line)}.cores .sel{outline:5px solid var(--dark);outline-offset:2px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chips button{font-size:17px;min-height:44px;padding:6px 15px;border-radius:99px;border:2px solid var(--green);background:#E3F4EA}
 .quem{margin-top:30px;text-align:center;color:var(--muted);font-size:15px}.quem button{font-size:15px;border:0;background:none;color:var(--green);text-decoration:underline;padding:10px}
+/* amigo secreto */
+.segredo{display:block;width:100%;min-height:96px;border-radius:18px;border:3px dashed var(--green);background:var(--card);font:700 25px/1.2 Rubik,Arial,sans-serif;padding:14px;overflow-wrap:anywhere}
+.segredo small{display:block;font:700 15px 'Nunito Sans',Arial,sans-serif;color:var(--muted);margin-top:6px}
+.chips .sel{background:var(--green);color:#fff}.fala{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;font-size:19px;font-weight:700;line-height:1.35;margin-bottom:10px;overflow-wrap:anywhere}
+h1{overflow-wrap:anywhere}

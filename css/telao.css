@@ -12,7 +12,7 @@ h1,h2,h3,.rb{font-family:Rubik,Arial,sans-serif;line-height:1.12}
 #barra button{height:58px;padding:0 24px;border-radius:14px;border:2px solid #3D6656;font-weight:800}
 #barra button:hover{background:var(--dark2)}
 #barra button.ouro,#barra button.ouro:hover{background:var(--gold);border-color:var(--gold);color:#14261E;min-width:210px}
-#barra button[hidden]{display:none}#ant,#prox{font-size:32px}#nova.certeza{background:var(--red);border-color:var(--red)}
+#barra button[hidden]{display:none}#ant,#prox{font-size:32px}#barra .certeza{background:var(--red);border-color:var(--red)}
 h1{font-size:68px;font-weight:700}h2{font-size:46px;font-weight:600}
 .topo{display:flex;align-items:center;gap:24px;margin-bottom:32px}.topo .conta{margin-left:auto;font-size:30px;font-weight:800;color:var(--green)}
 .caixa{background:var(--card);border:2px solid var(--line);border-radius:28px}
@@ -75,3 +75,14 @@ h1{font-size:68px;font-weight:700}h2{font-size:46px;font-weight:600}
 .cred{columns:2;gap:50px;font-size:23px;line-height:1.35;list-style:none}.cred li{break-inside:avoid;margin-bottom:12px}.cred a{color:var(--green)}
 #aviso{position:fixed;left:50%;top:22px;translate:-50% -90px;background:var(--gold);color:#14261E;font-weight:800;font-size:20px;padding:12px 24px;border-radius:99px;transition:translate .3s}#aviso.on{translate:-50% 0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* amigo secreto */
+.partes.p4{grid-template-columns:repeat(4,1fr);gap:22px}.p4 button{flex-direction:column;align-items:stretch;gap:14px;font-size:34px;padding:14px 14px 20px;text-align:center}.p4 .foto{width:auto;height:170px}
+.cap4{gap:40px}.cap4 .disco{width:500px;height:500px;justify-self:center;position:relative}.cap4 .emb{width:330px;margin-top:70px;border-radius:70px}
+.etqs{display:flex;flex-wrap:wrap;gap:22px;align-content:center;justify-content:center}
+.etq{background:var(--card);border:3px dashed var(--line);border-radius:22px;padding:20px 32px;font:600 40px/1.15 Rubik,Arial,sans-serif;overflow-wrap:anywhere;max-width:560px}.etq.ok{background:#E3F4EA;border:3px solid var(--green)}
+.am{display:grid;grid-template-columns:400px 1fr;gap:44px;align-items:center;min-height:0}
+.caixa-p{font-size:300px;line-height:1;text-align:center}.aberta .caixa-p{animation:abre .6s cubic-bezier(.2,1.5,.4,1)}@keyframes abre{from{transform:scale(.4) rotate(-14deg)}}
+.am .falas{display:flex;flex-direction:column;gap:20px;font:600 42px/1.25 Rubik,Arial,sans-serif;min-width:0;overflow-wrap:anywhere}
+.am .falas small{font:800 32px 'Nunito Sans',Arial,sans-serif;color:var(--green)}.am .falas p{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:20px 28px}
+.am .falas .nome-r{background:var(--green);color:#fff;border:0;font-size:66px;font-weight:700}.am .falas .nome-r.v{visibility:hidden}
+.etqs.antes::before{content:"🎁";font-size:230px;line-height:1.1;width:100%;text-align:center}
