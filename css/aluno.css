@@ -17,3 +17,11 @@ input{width:100%;font:inherit;font-size:20px;padding:14px;margin-bottom:10px;bor
 .meio{text-align:center;padding:26px 0}.meio div{font-size:92px;line-height:1.2}.meio p{font-size:19px;line-height:1.4}
 .quem{margin-top:26px;text-align:center;font-size:15px}.quem button{border:0;background:none;color:var(--gold);text-decoration:underline;padding:10px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+/* adedonha */
+.maos{display:flex;gap:4px}.maos svg{display:block;width:50%}
+.grade{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.grade button{border:3px solid transparent;border-radius:16px;background:#16483A;padding:10px 8px 6px;font:700 24px Rubik,Arial,sans-serif}.grade [aria-pressed=true]{background:var(--red);border-color:var(--gold)}
+.topo{position:sticky;top:60px;z-index:1;display:flex;align-items:center;gap:18px;background:var(--dark);padding:10px 0;margin-top:-14px}.topo .letra{flex:none;width:88px;height:88px;display:grid;place-items:center;border-radius:20px;border:4px solid var(--gold);background:var(--red);font:700 60px/1 Rubik,Arial,sans-serif}
+#tempo{font:700 40px/1 Rubik,Arial,sans-serif;font-variant-numeric:tabular-nums}#tempo.pouco,#parou{color:var(--gold)}#parou{font-weight:800;overflow-wrap:anywhere}
+input.errada{border-color:#E5483A;background:#FBDDD9}.stop{font-size:30px;min-height:74px}.ir:disabled{opacity:.45;cursor:default}
+.minhas{list-style:none}.minhas li{display:flex;align-items:center;gap:12px;background:var(--card);color:var(--ink);border-radius:14px;padding:11px 16px;margin-bottom:10px;font-size:21px;font-weight:800}.minhas span{flex:1;min-width:0;overflow-wrap:anywhere}.minhas small{display:block;font-size:14px}.minhas b{color:var(--green);font-size:24px}.minhas .zero{color:var(--red)}
+body:has(.topo) #luzes{display:none}body:has(.topo) main{padding-top:28px}
