@@ -10,14 +10,20 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 const L = { get(k) { try { return localStorage.getItem("pr-games-" + k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem("pr-games-" + k, v); } catch (e) {} } };
 const limpar = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, "");
 const daURL = limpar(new URLSearchParams(location.search).get("s") || "");
-let codigo = daURL, nome = L.get("nome") || "", sid = L.get("sid"), dentro = false, peer = null, con = null, espera = null, V = { k: "espera" }, chave = "", seq = [];
-if (!sid) { sid = Math.random().toString(36).slice(2) + Date.now().toString(36); L.set("sid", sid); }
+let codigo = daURL, nome = L.get("nome") || "", sid = "", dentro = false, peer = null, con = null, espera = null, V = { k: "espera" }, chave = "", seq = [];
+const num = x => Number(x) || 0;
+/* um identificador diferente para cada sala: o de uma sala não serve em outra */
+function entrarNaSala() {
+  sid = L.get("sid-" + codigo);
+  if (!sid) { sid = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join(""); L.set("sid-" + codigo, sid); }
+  L.set("sala", codigo); dentro = true;
+}
 const rede = t => $("rede").textContent = t;
 
 function entrada() {
   app.innerHTML = `<h1>Olá! Qual é o seu nome?</h1>${daURL ? "" : `<label for="c">Código da sala</label><input id="c" maxlength="8" autocomplete="off" autocapitalize="characters" value="${esc(codigo.toUpperCase())}">`}
     <label for="n">Nome</label><input id="n" maxlength="30" autocomplete="given-name" value="${esc(nome)}"><button class="ir" id="go">Entrar</button>`;
-  const go = () => { const n = $("n").value.trim(); if ($("c")) codigo = limpar($("c").value); if (!n) return $("n").focus(); if (!codigo) return $("c").focus(); nome = n; L.set("nome", n); dentro = true; chave = ""; conectar(); desenhar(); };
+  const go = () => { const n = $("n").value.trim(); if ($("c")) codigo = limpar($("c").value); if (!n) return $("n").focus(); if (!codigo) return $("c").focus(); nome = n; L.set("nome", n); entrarNaSala(); chave = ""; conectar(); desenhar(); };
   $("go").onclick = go; app.querySelectorAll("input").forEach(i => i.onkeydown = e => { if (e.key === "Enter") go(); });
 }
 function depois() { clearTimeout(espera); if (dentro) espera = setTimeout(conectar, 3000); }
@@ -50,7 +56,7 @@ function desenhar() {
   const v = V, nova = JSON.stringify([v.k, v.j, v.i]), mesma = nova === chave;
   const rasc = mesma && $("tx") ? $("tx").value : null, foco = mesma && document.activeElement === $("tx");
   if (!mesma) { seq = v.tipo === "ordem" && Array.isArray(v.r) ? [...v.r] : []; scrollTo(0, 0); } chave = nova;
-  const topo = v.nome ? `<p class="nome"><span>${esc(v.nome)}</span>${v.n > 1 ? `<span>${v.i + 1} de ${v.n}</span>` : ""}</p>` : "";
+  const topo = v.nome ? `<p class="nome"><span>${esc(v.nome)}</span>${v.n > 1 ? `<span>${num(v.i) + 1} de ${num(v.n)}</span>` : ""}</p>` : "";
   const titulo = v.p ? `<h1>${esc(v.p).replace(/\[(.+?)\]/, "<mark>$1</mark>")}</h1>` : "";
   let h = "";
   if (v.k === "perg") {
@@ -62,12 +68,12 @@ function desenhar() {
   } else if (v.k === "res") {
     const c = v.nota === null ? ["nao", "Você não respondeu."] : v.nota === 1 ? ["", "🎉 Muito bem!"] : v.nota > 0 ? ["", `Quase! ${Math.round(v.nota * v.o.length)} de ${v.o.length} no lugar certo.`] : ["nao", "Não foi desta vez."];
     h = topo + titulo + `<p class="msg ${c[0]}">${c[1]}</p>` + (Array.isArray(v.certa) ? v.certa.map((t, k) => `<div class="op" style="margin:10px 0 0"><b>${k + 1}</b>${esc(t)}</div>`).join("") : `<div class="op sel" style="margin-top:14px"><b>✓</b>${esc(v.certa)}</div>`)
-      + `<p class="msg exp">${esc(v.e)}</p><div class="meio" style="padding-top:20px"><p class="pts">+${v.pts}</p><p>Total: <b>${v.total}</b> pontos</p></div>`;
+      + `<p class="msg exp">${esc(v.e)}</p><div class="meio" style="padding-top:20px"><p class="pts">+${num(v.pts)}</p><p>Total: <b>${num(v.total)}</b> pontos</p></div>`;
   } else if (v.k === "cores") {
     h = `<h1>Que cor você vai usar no Ano-Novo?</h1><div class="cores">${v.cores.map((c, k) => `<button data-c="${k}" class="${v.r === k ? "sel" : ""}" ${v.ab ? "disabled" : ""} style="background:${esc(c[1])};color:${["Branco", "Amarelo", "Rosa"].includes(c[0]) ? "#0F3B2C" : "#fff"}">${esc(c[0])}</button>`).join("")}</div>${v.sig ? `<p class="msg exp">A sua cor significa: ${esc(v.sig)}.</p>` : ""}`;
   } else if (v.k === "mural") {
     h = `<h1>Em 2027, eu vou…</h1>` + (v.meus.length < 3 ? `<label for="tx">Complete a frase</label><input id="tx" maxlength="80" autocomplete="off" value="${esc(rasc ?? "Eu vou ")}"><div class="chips">${v.verbos.map(w => `<button data-w="${esc(w)}">${esc(w)}</button>`).join("")}</div><button class="ir" id="ok">Enviar</button>` : "") + v.meus.map(m => `<p class="msg">${esc(m)}</p>`).join("");
-  } else if (v.k === "placar") h = `<div class="meio"><div>${["", "🥇", "🥈", "🥉"][v.lugar] || "⭐"}</div><h1>${v.final ? `Parabéns, ${esc(nome)}!` : esc(nome)}</h1><p class="pts">${v.p}</p><p>${v.lugar}º lugar de ${v.de}</p></div>`;
+  } else if (v.k === "placar") h = `<div class="meio"><div>${["", "🥇", "🥈", "🥉"][num(v.lugar)] || "⭐"}</div><h1>${v.final ? `Parabéns, ${esc(nome)}!` : esc(nome)}</h1><p class="pts">${num(v.p)}</p><p>${num(v.lugar)}º lugar de ${num(v.de)}</p></div>`;
   else h = `<div class="meio"><div>${v.video ? "🎬" : "👀"}</div><h1>Olá, ${esc(nome)}!</h1><p>${v.video ? "Assista à história com atenção." : "Olhe para a tela do professor."}</p></div>`;
   app.innerHTML = h + `<p class="quem">${esc(nome)} <button id="mudar">mudar nome</button></p>`;
 
@@ -86,5 +92,6 @@ function desenhar() {
   if (tx) { tx.onkeydown = e => { if (e.key === "Enter") ok.click(); }; if (foco) { tx.focus(); tx.setSelectionRange(tx.value.length, tx.value.length); } }
 }
 desenhar();
-if (nome && codigo) { dentro = true; conectar(); desenhar(); }
+/* só volta sozinho para a última sala em que o aluno tocou em Entrar */
+if (nome && codigo && L.get("sala") === codigo) { entrarNaSala(); conectar(); desenhar(); }
 })();

@@ -73,7 +73,8 @@ function sair(c) { if (cx.delete(c.connectionId)) pintarSala(); }
 function receber(c, d) {
   if (!d || typeof d !== "object") return;
   if (d.t === "entrar") {
-    const sid = String(d.sid || "").replace(/[^a-z0-9]/gi, "").slice(0, 40); if (!sid) return;
+    const id = String(d.sid || "").replace(/[^a-z0-9]/gi, "").slice(0, 40); if (!id) return;
+    const sid = "s_" + id; // o prefixo evita nomes internos do JavaScript, como "constructor"
     const nome = String(d.nome || "").trim().slice(0, 30) || "Aluno", ja = online().has(sid);
     E.nomes[sid] = nome; salvar(); cx.set(c.connectionId, { c, sid, ult: "" });
     if (!ja) avisar(`${nome} entrou`);
@@ -110,7 +111,7 @@ function visao(sid) {
   if (a.t === "placar") { const r = ranking(), k = r.findIndex(x => x.sid === sid); return { k: "placar", lugar: k + 1, de: r.length, p: k < 0 ? 0 : r[k].p, final: !!a.final }; }
   return { k: "espera", video: a.t === "video" };
 }
-function enviar() { cx.forEach(x => { const v = visao(x.sid), s = JSON.stringify(v); if (s === x.ult || !x.c.open) return; try { x.c.send({ t: "tela", v }); x.ult = s; } catch (e) {} }); }
+function enviar() { cx.forEach(x => { try { const v = visao(x.sid), s = JSON.stringify(v); if (s === x.ult || !x.c.open) return; x.c.send({ t: "tela", v }); x.ult = s; } catch (e) {} }); }
 
 /* ---------- desenho ---------- */
 const foto = it => it.f ? `<div class="foto"><i style="background-image:url(img/${it.f}.jpg)"></i><img src="img/${it.f}.jpg" alt=""></div>` : it.t ? `<div class="foto emoji">${it.t}</div>` : "";
